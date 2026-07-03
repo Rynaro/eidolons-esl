@@ -100,9 +100,16 @@ Each contract versions independently via SemVer. A breaking change in one does N
 
 | EIIS | ECL | ESL | Status |
 |---|---|---|---|
-| 1.1 | 1.0 | 1.0 | Recommended (current) |
+| 1.1 | 1.0 | 1.1 | Recommended (current) |
+| 1.1 | 1.0 | 1.0 | Supported (v1.0 change folders remain conformant unchanged) |
 | 1.0 | 1.0 | 1.0 | Supported (v1.0 Eidolons MAY emit ECL) |
 | 1.2+ | 1.x | 1.x | Forward-compatible (additive) |
+
+Note: this table tracks ESL's own compatibility claims; it is not a live
+mirror of ECL's own versioning docs (ECL has since shipped past 1.0 in its
+own repo — see `eidolons-ecl/CHANGELOG.md` for its current stamp). ESL v1.1's
+new C8 check (§5.4) explicitly targets a forward-looking ECL extension not
+yet ratified in any shipped ECL version; see that section's caveat.
 
 **Reversal conditions (if a sibling changes, this contract may need re-versioning):**
 - If SPECTRA changes the schema of `spec.{md,yaml}`, ESL's references (not re-declarations) may need a version bump.

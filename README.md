@@ -12,9 +12,11 @@ ESL is a **sibling CONTRACT repo** — a peer of
 `Rynaro/eidolons-eiis` (EIIS). It is **NOT** a roster Eidolon, **NOT** listed in
 the nexus `roster/index.yaml`, and triggers **no** EIIS conformance check. Like
 ECL/EIIS, it is made "aware" by a CLAUDE.md prose block, an EIDOLONS.md cortex
-pointer, and a root `ESL_VERSION` stamp. ESL is **opt-in** for v1.0.
+pointer, and a root `ESL_VERSION` stamp. ESL is **opt-in**.
 
-- **Spec:** [`spec/esl-1.0.md`](spec/esl-1.0.md) — the normative contract.
+- **Spec:** [`spec/esl-1.1.md`](spec/esl-1.1.md) — the normative contract
+  (latest; additive over [`spec/esl-1.0.md`](spec/esl-1.0.md), kept in-tree
+  for reference).
 - **Schema:** [`schema/change.v1.json`](schema/change.v1.json) — the vendorable
   `change.json` manifest (the `status`/`tier` enums are the only ESL-owned
   schema).
@@ -59,7 +61,7 @@ trade-off-present boolean) into one of three tiers:
 Promotion to `verified` requires a verify envelope whose author identity is
 **distinct from the maker** (maker ≠ checker). Before `archived`, a
 `drift_check` re-derives the change's acceptance against the durable
-spec-of-record. See [`spec/esl-1.0.md`](spec/esl-1.0.md) for the normative
+spec-of-record. See [`spec/esl-1.1.md`](spec/esl-1.1.md) for the normative
 detail.
 
 ## Where a change lives

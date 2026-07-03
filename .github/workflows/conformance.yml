@@ -143,6 +143,30 @@ jobs:
           fi
           exit "$rc"
 
+      # v1.1 — the new advisory (C8) and schema-additive (memory_preflight)
+      # fixtures all conform (exit 0) in block mode: C8 and the optional
+      # memory_preflight field are additive/advisory, never blocking, so every
+      # one of these — including the genuine C8 `fail` case — must still pass
+      # the exit-code contract. This is the same proof shape G2 already runs
+      # for the tier examples, scoped to conformance/tests/ instead.
+      - name: v1.1 — C8 + memory_preflight fixtures conform (block, exit 0)
+        shell: bash
+        env:
+          CHECKER_BASH: ${{ steps.pickbash.outputs.checker_bash }}
+        run: |
+          rc=0
+          for fx in fresh-context-attested fresh-context-same-session fresh-context-no-envelope memory-preflight-recorded memory-preflight-skipped; do
+            ec=0
+            "$CHECKER_BASH" conformance/esl-conformance.sh "conformance/tests/$fx/" --mode block || ec=$?
+            if [ "$ec" -ne 0 ]; then
+              echo "v1.1 FAIL: conformance/tests/$fx/ should conform (block, advisory-only) but exited $ec (expected 0)" >&2
+              rc=1
+            else
+              echo "v1.1 ok: conformance/tests/$fx/ exits 0"
+            fi
+          done
+          exit "$rc"
+
       # G7 (determinism half) — two --json runs on one example produce
       # byte-identical stdout. Non-determinism (timestamps, unsorted output)
       # would make the JSON summary unstable for downstream consumers.
