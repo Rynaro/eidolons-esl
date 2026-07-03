@@ -3,6 +3,13 @@
 **Version:** 1.0 prospective (ESL v1.0 delivered; v1.1+ candidates named)  
 **Date:** 2026-06-24
 
+> **Update 2026-07-02 — ESL v1.1 shipped** (`spec/esl-1.1.md`,
+> `CHANGELOG.md` `[1.1.0]`). This doc is kept as the original prospective
+> snapshot (not rewritten); candidate #4 below (EARS helpers) is now DONE —
+> see the CHANGELOG for what actually shipped, which also includes two items
+> not named here (C8 fresh-context attestation, `memory_preflight`). The rest
+> of this doc's candidates remain open.
+
 ---
 
 ## Philosophy
@@ -79,9 +86,11 @@ A verb registered in one place only is inert. Confirmed for `mcp` (cli/eidolons:
 - A linter that flags malformed GIVEN/WHEN/THEN blocks in `spec.md`.
 - A template generator that scaffolds EARS-format checks from a feature description.
 
-**Status:** Deferred for v1.1; would be a cosmetic improvement only.
+**Status:** ✅ **SHIPPED in v1.1** (2026-06-25 for the EARS form + C7;
+formalized into normative `spec/esl-1.1.md` text on 2026-07-02). See
+`CHANGELOG.md` `[1.1.0]`.
 
-**Confidence:** 0.50 (nice-to-have; low priority).
+**Confidence:** 0.50 (nice-to-have; low priority) — superseded by shipping.
 
 ---
 

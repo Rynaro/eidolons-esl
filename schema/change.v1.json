@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Rynaro/eidolons-esl/blob/v1.0.0/schema/change.v1.json",
+  "$id": "https://github.com/Rynaro/eidolons-esl/blob/v1.1.0/schema/change.v1.json",
   "title": "ESL change manifest v1",
-  "description": "Vendorable JSON Schema for the per-change `change.json` manifest defined by ESL v1.0. The `status` and `tier` enums are ESL-OWNED vocabulary (declared here). All other referenced shapes (the SPECTRA spec artifact via `spec_ref`, ECL performatives via the envelope sidecar, CRYSTALIUM layers) are REFERENCED by version elsewhere and MUST NOT be re-declared here. The maker != checker rule cannot be expressed portably in JSON Schema and is enforced by conformance/esl-conformance.sh, not by this schema.",
+  "description": "Vendorable JSON Schema for the per-change `change.json` manifest defined by ESL (originally v1.0; the `memory_preflight` property is additive as of v1.1, see spec/esl-1.1.md §2.6). The `status` and `tier` enums are ESL-OWNED vocabulary (declared here). All other referenced shapes (the SPECTRA spec artifact via `spec_ref`, ECL performatives via the envelope sidecar, CRYSTALIUM layers) are REFERENCED by version elsewhere and MUST NOT be re-declared here. The maker != checker rule cannot be expressed portably in JSON Schema and is enforced by conformance/esl-conformance.sh, not by this schema.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -126,6 +126,23 @@
     "has_code": {
       "type": "boolean",
       "description": "OPTIONAL lifecycle hint declared at propose, read by transition (ESL v1.0 §3.2). true iff the change contains code: a code change MUST pass through the code states (in_progress); a no-code change MAY skip them. Declared once at propose so `transition` need not re-pass it each time; an explicit per-transition flag, if given, overrides this manifest value (back-compat). Not a gate the conformance checker enforces — it is a transition input, not a C1–C6 MUST check."
+    },
+    "memory_preflight": {
+      "type": "object",
+      "description": "OPTIONAL (NEW in ESL v1.1, §2.6). Recorded when a change enters `proposed`: records that CRYSTALIUM (or an equivalent memory MCP) was queried for prior art / related history before authoring — recall-before-authoring. Absence is fully conformant (graceful-skip when no memory MCP is available). Not a gate: schema-validated when present, never required by a C1–C6 MUST check. A future ESL revision MAY require it once adoption data justifies the tightening.",
+      "additionalProperties": false,
+      "required": ["ran", "records"],
+      "properties": {
+        "ran": {
+          "type": "boolean",
+          "description": "true iff the preflight memory-recall query executed, regardless of whether it returned any records."
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Count of relevant records recalled by the preflight query. 0 is a valid, conformant result (an empty recall is not a failure)."
+        }
+      }
     }
   }
 }
