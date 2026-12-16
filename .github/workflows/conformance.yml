@@ -66,6 +66,9 @@ jobs:
           jq empty schema/change.v1.json
           echo "G1 ok: schema/change.v1.json is valid JSON"
 
+      - name: Verify maker and checker aliases
+        run: bash conformance/tests/check-identities.sh
+
       # G6 — the checker is bash 3.2 compatible: shellcheck clean at error
       # severity AND no bash-4-only constructs. shellcheck -S error skips
       # warning-level findings, so the grep gate is not redundant — it catches

@@ -11,11 +11,11 @@ Your consumer project should already have:
 
 1. **Eidolons installed** via `eidolons init --preset full` or equivalent.
    - SPECTRA (spec author)
-   - FORGE (deliberation)
+   - Ignis (deliberation)
    - Vivi (loop-native implementer)
    - Kupo (verifier)
-   - VIGIL (debugger, for failure escalation)
-   - IDG (documentation)
+   - Nashu (debugger, for failure escalation)
+   - Orran (documentation)
 
 2. **ECL v1.0 awareness** — your `.eidolons/cortex/EIDOLONS.md` includes the ECL block, and `eidolons run --verify` is available.
 
@@ -90,12 +90,12 @@ Every change entry starts at the `proposed` state. Before writing any spec, a **
 - A genuine trade-off exists (competing approaches, architectural decision) **OR**
 - System-wide blast radius (change affects multiple subsystems)
 
-→ **Full lifecycle.** Status → `proposed` → `deliberated` (FORGE critiques, decides routing) → `in_progress` → verified → `archived`. **Spec.{md,yaml} REQUIRED** (full SPECTRA format). Deliberation cannot be skipped.
+→ **Full lifecycle.** Status → `proposed` → `deliberated` (Ignis critiques, decides routing) → `in_progress` → verified → `archived`. **Spec.{md,yaml} REQUIRED** (full SPECTRA format). Deliberation cannot be skipped.
 
 **Example:**
 - "Add a login email field to the auth schema" → files ≤ 2, /12 = 3, no trade-off → **trivial** (Kupo, no spec).
 - "Add a new OAuth provider with fallback logic" → files ≤ 5, /12 = 5, single provider → **lite** (one-page spec, skip deliberation).
-- "Redesign the entire auth subsystem to support multi-tenant isolation" → /12 = 9, multiple architectural routes → **full** (all states, FORGE deliberates).
+- "Redesign the entire auth subsystem to support multi-tenant isolation" → /12 = 9, multiple architectural routes → **full** (all states, Ignis deliberates).
 
 ---
 
@@ -112,7 +112,7 @@ Every change entry starts at the `proposed` state. Before writing any spec, a **
   "status": "proposed",
   "tier": "trivial",
   "maker": "kupo",
-  "checker": "vigil",
+  "checker": "nashu",
   "acceptance_checks": [
     {
       "id": "no-additional-typos-introduced",
@@ -129,7 +129,7 @@ Every change entry starts at the `proposed` state. Before writing any spec, a **
 3. Emit `delegate.envelope.json` (ECL PROPOSE performative, but routed directly to Kupo).
 4. Kupo makes the fix + emits verify sidecar (with `from.eidolon = kupo-verifier`, distinct from maker).
 5. Conformance checker runs: `bash /path/to/esl-conformance.sh .spectra/changes/fix-typo-in-readme/ --mode block` → exits 0.
-6. Status → `verified` → `archived` (IDG moves the folder to `archive/[date]-fix-typo-in-readme/`).
+6. Status → `verified` → `archived` (Orran moves the folder to `archive/[date]-fix-typo-in-readme/`).
 7. Conformance on archived folder → checks `drift_checked: true`, exits 0.
 
 ### Lite (one-page spec, skip deliberation)
@@ -149,7 +149,7 @@ Every change entry starts at the `proposed` state. Before writing any spec, a **
 8. Conformance checker validates: `bash esl-conformance.sh .spectra/changes/add-oauth-provider/ --mode block` → exits 0 if spec.md is present and non-empty.
 9. Status → `verified` → drift-check (verifier re-derives acceptance checks) → `archived`.
 
-### Full (all five states, FORGE deliberation)
+### Full (all five states, Ignis deliberation)
 
 **Starter template:** `templates/full/change.json` + `templates/full/spec.{md,yaml}`
 
@@ -158,8 +158,8 @@ Every change entry starts at the `proposed` state. Before writing any spec, a **
 3. Copy templates, fill placeholders.
 4. Emit `propose.envelope.json` (ECL PROPOSE).
 5. Status → `proposed`.
-6. **FORGE deliberation** (because tier = `full`):
-   - FORGE critiques the proposed approach, names competing options.
+6. **Ignis deliberation** (because tier = `full`):
+   - Ignis critiques the proposed approach, names competing options.
    - Emit `critique.envelope.json` (ECL CRITIQUE) naming the objections.
    - Emit revised `propose.envelope.json` (ECL PROPOSE) with new routing.
    - Emit `decide.envelope.json` (ECL DECIDE) recording the chosen architecture.
@@ -167,13 +167,13 @@ Every change entry starts at the `proposed` state. Before writing any spec, a **
 8. Vivi implements (isolated worktree).
 9. Emit `delegate.envelope.json` + code.
 10. Status → `in_progress`.
-11. Kupo verifier or VIGIL verifies; emit `verify.envelope.json` (verifier ≠ maker).
+11. Kupo verifier or Nashu verifies; emit `verify.envelope.json` (verifier ≠ maker).
 12. Status → `verified`.
 13. **Drift-check transition** (same verifier):
     - Re-derive the acceptance checks (from spec.yaml GIVEN/WHEN/THEN) against the actual implemented tree.
     - If divergence found → emit `verify_fail` (ECL ESCALATE) → status returns to `in_progress`.
     - If no divergence → set `drift_checked: true`.
-14. Status → `archived`; IDG moves folder to `archive/[date]-redesign-auth-subsystem/`; the spec is promoted to CRYSTALIUM Semantic layer.
+14. Status → `archived`; Orran moves folder to `archive/[date]-redesign-auth-subsystem/`; the spec is promoted to CRYSTALIUM Semantic layer.
 
 ---
 
@@ -221,8 +221,8 @@ The most important invariant: **a change cannot reach `verified` or `archived` i
 
 **Mechanically enforced:**
 - Vivi (maker) emits code + an ECL `verify` block containing the SHA-256 of the changed payload.
-- Kupo verifier or VIGIL (distinct identity) re-derives the SHA-256 against the spec's acceptance checks.
-- The `verify_pass` envelope carries `from.eidolon = kupo` (or `vigil`), distinct from maker `vivi`.
+- Kupo verifier or Nashu (distinct identity) re-derives the SHA-256 against the spec's acceptance checks.
+- The `verify_pass` envelope carries `from.eidolon = kupo` (or `nashu`), distinct from maker `vivi`.
 - **Conformance checker blocks if `from.eidolon == change.json.maker`.** This is checked both:
   - By `eidolons run --verify <envelope>` (at runtime, during verification).
   - By `conformance/esl-conformance.sh --mode block <folder>` (in CI, when archived).
@@ -257,16 +257,16 @@ When a change reaches `archived`, its spec is **promoted to CRYSTALIUM Semantic 
 2. **Revisable** — if a later change alters behavior already in the Semantic spec, it uses CRYSTALIUM bi-temporal `update` (invalidate-old via `t_valid_to` + `superseded_by`, write-new, never hard-delete).
 3. **Queryable** — later agents can recall the living spec via CRYSTALIUM `recall` (e.g., "what was the acceptance contract for the auth redesign?").
 
-To promote, IDG (or your automation) calls:
+To promote, Orran (or your automation) calls:
 
 ```bash
 mcp__crystalium__crystalium_commit \
   --layer semantic \
   --payload '{"summary":"Auth redesign complete","change_id":"redesign-auth-subsystem","spec_ref":"...",...}' \
-  --provenance '{"source":"esl-change-archive","author_agent":"idg","created_at":"2026-06-24T..."}'
+  --provenance '{"source":"esl-change-archive","author_agent":"orran","created_at":"2026-06-24T..."}'
 ```
 
-This is the Eidolon's responsibility, not ESL's — ESL only defines the transition. Vivi or IDG orchestrates the commit.
+This is the Eidolon's responsibility, not ESL's — ESL only defines the transition. Vivi or Orran orchestrates the commit.
 
 ---
 
@@ -283,7 +283,7 @@ This is the Eidolon's responsibility, not ESL's — ESL only defines the transit
      "status": "proposed",
      "tier": "trivial",
      "maker": "kupo",
-     "checker": "vigil",
+     "checker": "nashu",
      "acceptance_checks": [
        {"id": "database-capitalized", "verify_method": "grep-check"}
      ],
@@ -292,9 +292,9 @@ This is the Eidolon's responsibility, not ESL's — ESL only defines the transit
    ```
 5. Kupo makes the fix directly (no Vivi loop, no deliberation).
 6. Kupo emits `delegate.envelope.json` (PROPOSE → Kupo route).
-7. VIGIL verifies the fix (checks the grep pattern), emits `verify.envelope.json` with `from.eidolon: vigil`.
+7. Nashu verifies the fix (checks the grep pattern), emits `verify.envelope.json` with `from.eidolon: nashu`.
 8. Status → `verified`.
-9. Drift-check: VIGIL re-runs the grep against CRYSTALIUM Semantic spec (if this was a prior promise); no drift.
+9. Drift-check: Nashu re-runs the grep against CRYSTALIUM Semantic spec (if this was a prior promise); no drift.
 10. Status → `archived`; folder moves to `archive/2026-06-24-fix-database-capitalization/`.
 11. Conformance: `bash esl-conformance.sh .spectra/changes/fix-database-capitalization/ --mode block` → exits 0.
 
@@ -322,7 +322,7 @@ This is the Eidolon's responsibility, not ESL's — ESL only defines the transit
    ```
 5. Create `.spectra/changes/add-reset-password/change.json` (tier `lite`, status `proposed`).
 6. Emit `propose.envelope.json`.
-7. Status → `proposed` (no deliberation, lite tier skips FORGE).
+7. Status → `proposed` (no deliberation, lite tier skips Ignis).
 8. Vivi implements in a worktree → emits code + `verify.envelope.json` (verifier ≠ Vivi).
 9. Kupo verifier checks the three acceptance checks; emit `verify_pass`.
 10. Status → `verified` → drift-check (verifier re-derives checks against the tree) → `archived`.
